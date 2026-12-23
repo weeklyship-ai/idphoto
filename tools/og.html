@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../src/style.css"><style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#3b3355}
+.w{width:1200px;height:630px;border-radius:0;display:grid;grid-template-columns:440px 1fr;gap:44px;align-items:center;padding:0 60px;font-family:"Microsoft JhengHei",sans-serif}
+h1{font-size:62px;font-weight:900;line-height:1.2}p{font-size:27px;margin-top:20px;line-height:1.5}.y{display:inline-block;margin-top:28px;padding:6px 18px;background:#ffcf24;color:#2a2140;font-weight:900;font-size:24px;border-radius:6px}
+h1,p{text-shadow:0 0 14px #3b3355,0 0 14px #3b3355}.paper{transform:rotate(-2deg)}
+</style></head><body><div class="mat w"><div><h1>一張 4×6<br>印 8 張<br>2 吋照</h1><p>標出頭頂和下巴，<br>自動裁好、排滿相紙</p><span class="y">照片不上傳・免註冊</span></div><div><canvas id="c" class="paper"></canvas></div></div>
+<img id="s" src="../src/sample.svg" hidden><script src="../src/core.js"></script><script src="../src/draw.js"></script><script>
+onload=()=>{const C=IDPhoto,D=IDDraw,s=C.SPECS[0],l=C.layout(C.PAPERS[0],[s],{}),p=8,c=document.getElementById('c');c.width=l.w*p;c.height=l.h*p;const t=D.canvas(s.w*p,s.h*p);
+D.drawCrop(t.getContext('2d'),document.getElementById('s'),C.cropRect({crown:280,chin:1080,cx:600},s),0,0,0,t.width,t.height);D.drawSheet(c.getContext('2d'),l,[t],p,{cut:'line'})}
+</script></body></html>

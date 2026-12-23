@@ -1,0 +1,8 @@
+{
+  "name": "idphoto",
+  "version": "1.0.0",
+  "description": "證件照排版: crop an ID photo by head size in mm and tile it on 4x6 paper, with print-scale calibration. Static, no upload, works offline.",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test \"test/*.test.js\"", "build": "node build.js", "serve": "node serve.js", "deploy": "node deploy.js" }
+}

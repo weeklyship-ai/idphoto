@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!--#include _head.html-->
+<title>開始排版｜證件照排版</title>
+<meta name="description" content="放一張正面照，標出頭頂和下巴，自動裁成 1 吋、2 吋並排滿相紙。照片不上傳。">
+<link rel="canonical" href="https://weeklyship-ai.github.io/idphoto/app/">
+<meta name="robots" content="noindex">
+</head>
+<body class="app">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="app-top">
+  <div class="container app-top-in">
+    <a class="brand" href="/idphoto/?home"><img src="/idphoto/icon-192.png" alt="" width="30" height="30">證件照排版</a>
+    <span class="grow"></span>
+    <button class="btn sm" id="install" type="button" hidden>安裝成 App</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="container work" data-has="0">
+  <h1 class="sr">證件照排版</h1>
+  <div class="col-l">
+    <section class="block" aria-labelledby="h1p">
+      <div class="block-h"><h2 id="h1p">照片</h2>
+        <button class="btn sm need" id="change" type="button">換一張</button></div>
+
+      <div class="drop" id="drop">
+        <svg viewBox="0 0 48 60" width="72" height="90" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="57" rx="2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><circle cx="24" cy="24" r="10" fill="currentColor" opacity=".35"/><path d="M6 58c1-14 8-20 18-20s17 6 18 20z" fill="currentColor" opacity=".35"/></svg>
+        <p class="drop-t">放一張正面、白底的照片</p>
+        <p class="hint">可以選檔案、拖進來，或直接貼上。照片只在你的裝置裡處理，不會上傳。</p>
+        <div class="row center">
+          <button class="btn primary lg" id="pick" type="button">選擇照片</button>
+          <button class="btn lg" id="sample" type="button">先用範例試試</button>
+        </div>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <p class="err" id="err" role="alert" hidden></p>
+
+      <div class="need">
+        <p class="tip" id="tip">把黃線拖到<b>頭頂</b>（頭髮最高處）和<b>下巴</b>，直線對準臉的中間。</p>
+        <div class="editor" id="editor">
+          <canvas id="edit" aria-hidden="true"></canvas>
+          <div class="mk mk-h up" id="mkCrown" role="slider" tabindex="0" aria-label="頭頂位置" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><span>頭頂</span></div>
+          <div class="mk mk-h down" id="mkChin" role="slider" tabindex="0" aria-label="下巴位置" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><span>下巴</span></div>
+          <div class="mk mk-v" id="mkCx" role="slider" tabindex="0" aria-label="臉部中線位置" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100"><span>中線</span></div>
+        </div>
+        <div class="row tools">
+          <button class="btn sm" id="zoom" type="button" aria-pressed="false">放大頭部</button>
+          <button class="btn sm" id="rot" type="button">轉 90°</button>
+          <label class="slide grow"><span>擺正</span><input type="range" id="deg" min="-10" max="10" step="0.1" value="0"><output id="degOut">0°</output></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="h2p">
+      <div class="block-h"><h2 id="h2p">尺寸</h2></div>
+      <div class="specs" id="specs" role="radiogroup" aria-label="照片尺寸"></div>
+      <div class="row custom" id="customRow" hidden>
+        <label class="fld">寬（mm）<input type="number" id="cw" min="15" max="100" step="0.5" inputmode="decimal"></label>
+        <label class="fld">高（mm）<input type="number" id="ch" min="15" max="100" step="0.5" inputmode="decimal"></label>
+      </div>
+      <label class="fld wide">同一張相紙再加一種尺寸
+        <select id="second"></select></label>
+
+      <div class="need tune">
+        <div class="seg" id="tuneTabs" role="group" aria-label="要微調的尺寸" hidden></div>
+        <label class="slide"><span>頭部長度</span><input type="range" id="head" step="0.1"><output id="headOut"></output></label>
+        <label class="slide"><span>上方留白</span><input type="range" id="top" step="0.1"><output id="topOut"></output></label>
+        <button class="link" id="reset" type="button">恢復建議值</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-r">
+    <section class="sheet-sec" aria-labelledby="h3p">
+      <div class="block-h"><h2 id="h3p">相紙</h2><p class="count" id="count" aria-live="polite"></p></div>
+      <div class="mat"><canvas id="sheet" class="paper" role="img" aria-label="相紙排版預覽"></canvas>
+        <p class="mat-empty" id="matEmpty">放上照片，這裡就會排滿</p></div>
+      <ul class="checks need" id="checks" aria-live="polite"></ul>
+      <div class="actions need">
+        <button class="btn blade lg" id="dl" type="button">下載相紙檔</button>
+        <button class="btn lg" id="share" type="button" hidden>分享／存到相簿</button>
+        <button class="btn" id="dlOne" type="button">只下載單張</button>
+        <button class="btn" id="print" type="button">用印表機列印</button>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="h4p">
+      <div class="block-h"><h2 id="h4p">紙張與裁切線</h2></div>
+      <div class="row">
+        <label class="fld">紙張<select id="paper"></select></label>
+        <label class="fld">裁切線<select id="cut"><option value="line">細框線</option><option value="corner">只有四角</option><option value="none">不要</option></select></label>
+      </div>
+      <label class="tick"><input type="checkbox" id="ruler"><span>在空白處印一把 50 mm 校正尺</span></label>
+      <p class="hint" id="rulerHint" role="status" hidden></p>
+    </section>
+
+    <section class="block" aria-labelledby="h5p">
+      <div class="block-h"><h2 id="h5p">印出來大小不對？</h2></div>
+      <p class="hint">超商機台常會自動縮放。拿尺量相紙上的校正尺，填進來，下一張就會自動補回正確大小。</p>
+      <form class="row" id="calForm">
+        <label class="fld">量到幾 mm<input type="number" id="cal" min="40" max="60" step="0.1" inputmode="decimal" placeholder="例如 48.5"></label>
+        <button class="btn" type="submit">套用補正</button>
+        <button class="btn ghost" id="calReset" type="button" hidden>取消補正</button>
+      </form>
+      <p class="cal-now" id="calNow" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<div class="container"><p class="notice"><b>送件前請留意：</b>護照和身分證照片不能修圖、合成或鏡像，護照也不收近距離自拍；要用品質夠好的光面相紙。能不能用由受理機關決定，這裡只負責裁切和排版。</p></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
+<!--#include _footer.html-->
+<script src="/idphoto/core.js"></script>
+<script src="/idphoto/draw.js"></script>
+<script src="/idphoto/app.js"></script>
+</body>
+</html>

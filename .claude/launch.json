@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "idphoto", "runtimeExecutable": "node", "runtimeArgs": ["serve.js", "5195"], "port": 5195 } ] }

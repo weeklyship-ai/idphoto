@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!--#include _head.html-->
+<script>try{if(!/[?&]home\b/.test(location.search)&&localStorage.getItem('idphoto:settings'))location.replace('/idphoto/app/')}catch(e){}</script>
+<title>證件照排版｜1 吋、2 吋排滿 4×6，照片不上傳</title>
+<meta name="description" content="免費證件照排版工具：標出頭頂和下巴，自動裁成 1 吋、2 吋、美國簽證尺寸，排滿一張 4×6 相紙拿去印。附校正尺，超商印出來大小不對也能補正。免註冊、照片不上傳、離線可用。">
+<link rel="canonical" href="https://weeklyship-ai.github.io/idphoto/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="證件照排版｜一張 4×6 印 8 張 2 吋照">
+<meta property="og:description" content="標出頭頂和下巴，自動裁好、排滿相紙。免註冊、照片不上傳、離線可用。">
+<meta property="og:url" content="https://weeklyship-ai.github.io/idphoto/">
+<meta property="og:image" content="https://weeklyship-ai.github.io/idphoto/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="證件照排版｜一張 4×6 印 8 張 2 吋照">
+<meta name="twitter:description" content="標出頭頂和下巴，自動裁好、排滿相紙。免註冊、照片不上傳、離線可用。">
+<meta name="twitter:image" content="https://weeklyship-ai.github.io/idphoto/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"證件照排版","url":"https://weeklyship-ai.github.io/idphoto/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"description":"標出頭頂和下巴，自動裁成 1 吋、2 吋證件照並排滿 4×6 相紙。照片不上傳、離線可用。"}</script>
+</head>
+<body class="landing">
+<!--#include _nav.html-->
+<main id="main">
+<section class="hero container">
+  <div class="hero-copy">
+    <h1>一張 4×6，<br>印 8 張 2 吋照</h1>
+    <p class="lead">放一張正面照，標出頭頂和下巴，就會自動裁成證件照尺寸、排滿相紙。下載後拿去印，沿線剪下來就好。</p>
+    <div class="row">
+      <a class="btn primary lg" href="/idphoto/app/">開始排版</a>
+      <a class="btn lg" href="#how">看怎麼用</a>
+    </div>
+    <ul class="trust"><li>免註冊、沒有廣告</li><li>照片不上傳</li><li>沒網路也能用</li></ul>
+  </div>
+  <div>
+    <div class="mat hero-mat">
+      <canvas id="demo" class="paper" width="1100" height="733" role="img" aria-label="示範：插圖人像排滿一張 4×6 相紙"></canvas>
+      <div class="mat-bar">
+        <div class="seg on-mat" role="group" aria-label="切換示範尺寸">
+          <button type="button" data-demo="tw2" aria-pressed="true">2 吋</button>
+          <button type="button" data-demo="tw1" aria-pressed="false">1 吋</button>
+          <button type="button" data-demo="tw2,tw1" aria-pressed="false">兩種一起</button>
+        </div>
+        <p id="demoCount" aria-live="polite">2 吋 8 張</p>
+      </div>
+    </div>
+    <p class="cap">這是排版程式即時畫出來的，人像是插圖。</p>
+  </div>
+</section>
+
+<section class="sec container" id="how">
+  <h2>標兩條線，每種尺寸都自動裁好</h2>
+  <div class="how">
+    <div class="demo-mk" role="img" aria-label="示範：在照片上標出頭頂、下巴，頭長 34 毫米">
+      <img src="/idphoto/sample.svg" alt="" width="1200" height="1600" loading="lazy">
+      <i class="ln" style="top:17.5%"><b>頭頂</b></i><i class="ln" style="top:67.5%"><b>下巴</b></i>
+      <span class="len" style="top:17.5%;height:50%"><b>34 mm</b></span>
+    </div>
+    <ol class="steps">
+      <li><h3>放照片，標頭頂和下巴</h3><p>證件照規定的是「頭有多長」，不是照片有多大。標好以後，換任何尺寸都不用重新對。</p></li>
+      <li><h3>選尺寸，看相紙排滿</h3><p>1 吋、2 吋、2 吋半身、美國簽證、台胞證，或自己填寬高。也能把兩種尺寸排在同一張。</p></li>
+      <li><h3>下載，拿去印</h3><p>檔案是 600 dpi 的 4×6。超商、相館或家裡印表機都能印，選「原尺寸」，不要選「符合頁面」。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec container" id="features">
+  <h2>印出來要剛好，才算做完</h2>
+  <ul class="feat">
+    <li><h3>大小不對，量一下就補回來</h3><p>機台常會偷偷縮放。相紙空白處有一把 50 mm 校正尺，拿尺量完填進來，下一張就會補回正確大小。</p></li>
+    <li><h3>頭長直接對規定</h3><p>護照和身分證要求頭頂到下巴 32 到 36 mm，美國簽證是 25 到 35 mm。調整時會鎖在範圍內。</p></li>
+    <li><h3>問題先講，不等被退件</h3><p>解析度不夠、照片邊緣會露白、標線還沒調，都會在下載前告訴你。</p></li>
+    <li><h3>照片不離開你的裝置</h3><p>裁切和排版都在瀏覽器裡完成，沒有伺服器會收到照片。關掉分頁，照片就不在了。</p></li>
+    <li><h3>只裁切，不修圖</h3><p>護照和身分證照片都禁止修圖和鏡像，所以這裡沒有美肌、去背或左右翻轉。</p></li>
+    <li><h3>也能下載單張</h3><p>線上報名、線上申辦要上傳電子檔時，可以只下載裁好的那一張 JPG。</p></li>
+  </ul>
+</section>
+
+<section class="sec container" id="when">
+  <h2>這些時候特別好用</h2>
+  <div class="when">
+    <p><b>相館有給電子檔</b>照片用完了要再加印，不用重拍，排一張自己去印。</p>
+    <p><b>報名表突然要 1 吋</b>手上只有 2 吋的檔案，換個尺寸重新排就有。</p>
+    <p><b>一次要辦好幾種證件</b>1 吋和 2 吋排在同一張相紙，一次印完。</p>
+  </div>
+</section>
+
+<section class="sec container" id="faq">
+  <h2>常見問題</h2>
+  <div class="faq">
+    <details><summary>手機自拍可以拿去辦護照嗎？</summary><p>不行。領事事務局的規定寫明不收近距離廣角拍攝，自拍就是他們舉的例子，鏡頭要離臉至少 1.2 公尺。請找人幫你拍或去相館，再用這裡排版。完整規定請看<a href="https://www.boca.gov.tw/cp-16-4123-c2932-1.html" rel="noopener">領事事務局的照片規格</a>。</p></details>
+    <details><summary>超商印的照片可以用在證件上嗎？</summary><p>看用途。護照和身分證都要求高品質的相紙，品質不佳或紙太薄會被退件，建議用相館或相片機的光面相紙。履歷、報名表通常比較寬鬆，仍請以收件單位的說明為準。</p></details>
+    <details><summary>可以幫我把背景變成白色嗎？</summary><p>沒有這個功能。護照和身分證照片都不能做後製修改，請直接在白牆前拍攝。</p></details>
+    <details><summary>照片會被上傳或保存嗎？</summary><p>不會。照片只在你的瀏覽器記憶體裡處理，重新整理或關掉分頁就清除了。我們只在你的裝置上記住尺寸、紙張和補正這些設定。</p></details>
+    <details><summary>印出來要怎麼選？</summary><p>選 4×6 相片，並選「原尺寸」或「100%」，不要選「符合頁面」或「滿版」。有些機台不能選，就用校正尺補正。</p></details>
+    <details><summary>1 吋、2 吋到底是幾公分？</summary><p>台灣常見的 1 吋是 2.8×3.5 公分，2 吋是 3.5×4.5 公分，2 吋半身是 4.2×4.7 公分。只有護照和身分證的 2 吋是我們查到官方明文規定的，其他是通用尺寸，送件前請看收件單位的說明。</p></details>
+    <details><summary>iPhone 的 HEIC 照片能用嗎？</summary><p>用 iPhone 的 Safari 開啟這個網頁就可以直接選。電腦上的瀏覽器大多打不開 HEIC，請先轉成 JPG。</p></details>
+    <details><summary>要收費嗎？</summary><p>完全免費，沒有廣告，下載的檔案也沒有浮水印。原始碼以 MIT 授權公開。</p></details>
+  </div>
+</section>
+
+<div class="container"><div class="mat final">
+  <h2>剪刀準備好了嗎？</h2>
+  <p>放一張照片，馬上看到排滿的相紙。</p>
+  <a class="btn blade lg" href="/idphoto/app/">開始排版</a>
+</div></div>
+</main>
+<!--#include _footer.html-->
+<script src="/idphoto/core.js"></script>
+<script src="/idphoto/draw.js"></script>
+<script src="/idphoto/landing.js"></script>
+</body>
+</html>

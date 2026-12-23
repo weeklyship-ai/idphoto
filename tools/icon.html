@@ -1,0 +1,4 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#3b3355}</style></head><body><script>
+const s=+new URLSearchParams(location.search).get('s')||512;
+document.body.innerHTML=`<svg width="${s}" height="${s}" viewBox="0 0 512 512"><rect width="512" height="512" fill="#3b3355"/><path d="${Array.from({length:7},(_,i)=>`M${64+i*64} 0V512M0 ${64+i*64}H512`).join('')}" stroke="#5a5080" stroke-width="3"/><rect x="146" y="112" width="220" height="288" fill="#fff"/><circle cx="256" cy="226" r="56" fill="#3b3355"/><path d="M168 400c4-74 38-104 88-104s84 30 88 104z" fill="#3b3355"/><path d="M96 158H416M96 292H416" stroke="#ffcf24" stroke-width="16"/></svg>`;
+</script></body></html>
