@@ -55,7 +55,7 @@
       }
       ctx.font = `600 ${px(1.7 * k)}px system-ui, sans-serif`;
       ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
-      ctx.fillText('50 mm', px(25 * k), px(3.35 * k));
+      ctx.fillText(Math.abs(k - 1) > 0.0005 ? `50 mm（已補正 ${(k * 100).toFixed(1)}%）` : '50 mm', px(25 * k), px(3.35 * k));
       ctx.restore();
     }
   }

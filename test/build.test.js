@@ -16,7 +16,7 @@ for (const page of ['index.html', 'app/index.html', 'terms/index.html', 'privacy
     const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
     assert.ok(csp, 'CSP meta missing');
     assert.match(csp, /object-src 'none'/);
-    assert.match(csp, /connect-src 'self'(;|$)/);
+    assert.match(csp, /connect-src 'none'(;|$)/);
     assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
     assert.match(csp, /script-src https:\/\/weeklyship-ai\.github\.io\/idphoto\/ /, 'scripts limited to this app path');
     assert.doesNotMatch(csp.replace(/https:\/\/weeklyship-ai\.github\.io\/idphoto\//g, ''), /https?:\/\//, 'no external origins allowed');

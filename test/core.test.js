@@ -123,3 +123,14 @@ test('自訂尺寸：夾在範圍內、頭放得進去', () => {
     assert.ok(s.w >= 15 && s.h <= 100 && lo < hi && f.head + f.top < s.h, `${w}x${h}`);
   }
 });
+
+test('rotateMarks：頭長不變、可逆，繞中心轉', () => {
+  const m = { crown: 200, chin: 700, cx: 600 };
+  const r = C.rotateMarks(m, 5, 1200, 1600);
+  near(r.chin - r.crown, 500);
+  near(r.cx, 600 + 350 * Math.sin(5 * Math.PI / 180), 1e-6);
+  const b = C.rotateMarks(r, -5, 1200, 1600);
+  near(b.crown, 200, 1e-6); near(b.cx, 600, 1e-6);
+  const c = C.rotateMarks({ crown: 700, chin: 900, cx: 600 }, 9, 1200, 1600);
+  near(c.cx, 600); near(c.crown, 700);
+});

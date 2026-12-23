@@ -23,7 +23,7 @@ function withCSP(html) {
     `script-src https://weeklyship-ai.github.io/idphoto/ ${hashes.join(' ')}`.trim(),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob:",
-    "connect-src 'self'",
+    "connect-src 'none'",
     "font-src 'self'", "manifest-src 'self'", "worker-src 'self'",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'",
   ].join('; ');

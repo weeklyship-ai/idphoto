@@ -3,14 +3,14 @@
   const C = window.IDPhoto, D = window.IDDraw;
   const $ = (id) => document.getElementById(id);
   const KEY = 'idphoto:settings', THEME = 'idphoto:theme';
-  const MAX_SIDE = 4096, MAX_FILE = 60 * 1024 * 1024;
+  const MAX_AREA = 4096 * 4096, MAX_FILE = 60 * 1024 * 1024;
   const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const store = (k, v) => { try { localStorage.setItem(k, v); } catch { /* 無痕或已滿：設定不保存，不影響使用 */ } };
   const readSettings = () => { try { return C.cleanSettings(JSON.parse(load(KEY) || 'null')); } catch { return C.cleanSettings(null); } };
 
   const set = readSettings();
   // 照片只放在記憶體，不寫進任何儲存空間。
-  let img = null, marks = null, deg = 0, touched = false, zoomed = false, tune = 0, view = null, seq = 0;
+  let img = null, marks = null, deg = 0, seen = { crown: false, chin: false }, shrunk = false, shareReady = null, zoomed = false, tune = 0, view = null, seq = 0;
 
   const save = () => store(KEY, JSON.stringify(set));
   const specOf = (id) => (id === 'custom' ? C.customSpec(set.cw, set.ch) : C.SPECS.find((s) => s.id === id));
@@ -41,7 +41,7 @@
     const my = ++seq;
     error('');
     const heic = /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || '');
-    if (!heic && (!/^image\//.test(f.type) || /svg/.test(f.type))) return error('這個檔案不是照片，請選 JPG 或 PNG。');
+    if (/svg/i.test(f.type) || (!heic && !/^image\//.test(f.type))) return error('這個檔案不是照片，請選 JPG 或 PNG。');
     if (f.size > MAX_FILE) return error('檔案超過 60 MB，請先縮小再試。');
     const url = URL.createObjectURL(f);
     try {
@@ -51,16 +51,20 @@
       if (my === seq) error(heic ? '這個瀏覽器打不開 HEIC 照片。請在 iPhone 用 Safari 開這個網頁，或先把照片轉成 JPG。' : '這張照片打不開，檔案可能壞了，請換一張 JPG 或 PNG。');
     } finally { URL.revokeObjectURL(url); }
   }
+  const free = (c) => { if (c) c.width = c.height = 1; }; // 主動釋放畫布記憶體（iOS 有總量上限）
   function setImage(i, m) {
     const W = i.naturalWidth || i.width, H = i.naturalHeight || i.height;
     if (!W || !H || Math.min(W, H) < 60) return error('這張照片太小了，請換一張。');
-    const k = Math.min(1, MAX_SIDE / Math.max(W, H));
+    const k = Math.min(1, Math.sqrt(MAX_AREA / (W * H)));
     const c = D.canvas(W * k, H * k), x = c.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height);
-    img = c; deg = 0; $('deg').value = 0; zoomed = false; touched = !!m;
+    free(img); shrunk = k < 1;
+    img = c; deg = 0; $('deg').value = 0; zoomed = false; seen = { crown: !!m, chin: !!m };
     marks = m || guess(c.width, c.height);
+    const lost = document.activeElement === document.body || $('drop').contains(document.activeElement);
     $('main').dataset.has = '1';
+    if (lost) $('mkCrown').focus({ preventScroll: true });
     error('');
     render();
     animateSheet();
@@ -78,7 +82,7 @@
     try {
       const i = await decode('/idphoto/sample.svg');
       if (my === seq) setImage(i, { crown: 280, chin: 1080, cx: 600 });
-    } catch { error('範例載入失敗，請檢查網路後再試一次。'); }
+    } catch { if (my === seq) error('範例載入失敗，請檢查網路後再試一次。'); }
   };
   addEventListener('paste', (e) => {
     const f = [...(e.clipboardData ? e.clipboardData.files : [])].find((x) => /^image\//.test(x.type));
@@ -133,6 +137,12 @@
     };
     place($('mkCrown'), 'top', marks.crown, bh, img.height);
     place($('mkChin'), 'top', marks.chin, bh, img.height);
+    // 線靠近邊緣時把把手翻到另一側，才抓得到。
+    const inner = (el, up) => { el.classList.toggle('up', up); el.classList.toggle('down', !up); };
+    if (!dragging) {
+      inner($('mkCrown'), (marks.crown - v.y) * v.s >= 44);
+      inner($('mkChin'), (marks.chin - v.y) * v.s > bh - 44);
+    }
     place($('mkCx'), 'left', marks.cx, bw, img.width);
   }
   let dragging = null;
@@ -141,7 +151,7 @@
     if (which === 'crown') marks.crown = Math.min(marks.chin - min, Math.max(0, val));
     if (which === 'chin') marks.chin = Math.max(marks.crown + min, Math.min(img.height, val));
     if (which === 'cx') marks.cx = Math.min(img.width, Math.max(0, val));
-    touched = true;
+    if (which !== 'cx') seen[which] = true;
     schedule();
   }
   for (const [id, which] of [['mkCrown', 'crown'], ['mkChin', 'chin'], ['mkCx', 'cx']]) {
@@ -150,6 +160,7 @@
       if (!img || e.button > 0) return;
       e.preventDefault(); el.focus({ preventScroll: true });
       el.setPointerCapture(e.pointerId);
+      if (which !== 'cx') seen[which] = true;
       dragging = { which, id: e.pointerId, p0: e[axis], v0: marks[which] };
     });
     el.addEventListener('pointermove', (e) => {
@@ -169,10 +180,14 @@
   $('rot').onclick = () => {
     const c = D.canvas(img.height, img.width), x = c.getContext('2d');
     x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(img, 0, 0);
-    img = c; deg = 0; $('deg').value = 0; zoomed = false; touched = false; marks = guess(c.width, c.height);
+    free(img); img = c; deg = 0; $('deg').value = 0; zoomed = false; seen = { crown: false, chin: false }; marks = guess(c.width, c.height);
     schedule();
   };
-  $('deg').oninput = (e) => { deg = Number(e.target.value) || 0; schedule(); };
+  $('deg').oninput = (e) => {
+    const d = Number(e.target.value) || 0;
+    marks = C.rotateMarks(marks, d - deg, img.width, img.height);
+    deg = d; schedule();
+  };
 
   /* ---- 尺寸 ---- */
   function buildSpecs() {
@@ -246,20 +261,26 @@
   }
 
   /* ---- 檢查 ---- */
+  let checkText = '', sayT = 0;
   function renderChecks() {
     const items = [];
     const add = (ok, t) => items.push([ok, t]);
-    if (!touched) add('warn', '還沒調整標線，請先把黃線對準頭頂和下巴');
+    const todo = [!seen.crown && '頭頂', !seen.chin && '下巴'].filter(Boolean).join('和');
+    if (todo) add('warn', `還沒確認${todo}的位置，請把黃線拖到正確位置（已經對準就點一下）`);
     const list = specs();
     for (const s of list) {
       const r = rectOf(s), pre = list.length > 1 ? s.name + '：' : '';
       if (!r) continue;
-      if (touched) add('ok', s.rule ? `${pre}頭長 ${mm(r.head)} mm，在規定的 ${s.rule[0]}–${s.rule[1]} mm 內` : `${pre}頭長 ${mm(r.head)} mm（常見比例，請依收件單位要求調整）`);
+      if (!todo) add('ok', s.rule ? `${pre}依你標的位置，頭長 ${mm(r.head)} mm，在規定的 ${s.rule[0]}–${s.rule[1]} mm 內` : `${pre}頭長 ${mm(r.head)} mm（常見比例，請依收件單位要求調整）`);
       const over = C.overflow(r, img.width, img.height, deg);
       if (over) add('warn', `${pre}照片邊緣不夠，約 ${mm((over / r.dpi) * 25.4)} mm 會變成白邊。請換一張四周留多一點的照片，或調整頭部長度`);
-      if (r.dpi < 300) add('warn', `${pre}解析度約 ${Math.round(r.dpi)} dpi，印出來${r.dpi < 200 ? '會模糊，請換原始檔' : '可能不夠清楚，建議 300 以上'}`);
+      if (r.dpi < 300) add('warn', `${pre}解析度約 ${Math.round(r.dpi)} dpi，印出來${shrunk ? '可能不夠清楚。照片太大，已先縮小處理，請先裁掉多餘的部分再放進來' : r.dpi < 200 ? '會模糊，請換原始檔' : '可能不夠清楚，建議 300 以上'}`);
       else add('ok', `${pre}解析度 ${Math.round(r.dpi)} dpi，夠清楚`);
     }
+    const text = items.map(([, t]) => t).join('。');
+    if (text === checkText) return;
+    checkText = text;
+    clearTimeout(sayT); sayT = setTimeout(() => { $('say').textContent = text; }, 900); // 停手後才唸給螢幕報讀器
     $('checks').replaceChildren(...items.map(([k, t]) => { const l = document.createElement('li'); l.className = k; l.textContent = t; return l; }));
   }
 
@@ -277,10 +298,11 @@
     const list = specs();
     const ok = !!lay;
     for (const id of ['dl', 'share', 'print']) $(id).disabled = !ok;
-    $('count').textContent = ok ? list.map((s, i) => `${s.name} ${lay.counts[i]} 張`).join('＋') : '';
+    const ct = ok ? list.map((s, i) => `${s.name} ${lay.counts[i]} 張`).join('＋') : '';
+    if ($('count').textContent !== ct) $('count').textContent = ct;
     // 校正尺佔掉的空間若剛好少排一列，就告訴使用者。
-    const free = ok && set.ruler ? C.layout(p, list, { scale: set.scale, ruler: false }) : null;
-    const extra = free ? free.cells.length - lay.cells.length : 0;
+    const bare = ok && set.ruler ? C.layout(p, list, { scale: set.scale, ruler: false }) : null;
+    const extra = bare ? bare.cells.length - lay.cells.length : 0;
     $('rulerHint').hidden = !(extra > 0);
     $('rulerHint').textContent = extra > 0 ? `不印校正尺可以多排 ${extra} 張` : '';
     $('matEmpty').hidden = !!img && ok;
@@ -289,10 +311,12 @@
     const W = ok ? lay.w : p.w, H = ok ? lay.h : p.h;
     const ppm = Math.min(1100, Math.max(700, cv.parentElement.clientWidth * Math.min(2, devicePixelRatio || 1))) / Math.max(W, H);
     cv.width = Math.round(W * ppm); cv.height = Math.round(H * ppm);
-    cv.classList.toggle('tall', H > W);
+    cv.style.width = H > W ? `min(100%, calc(min(560px, 54vh) * ${(W / H).toFixed(4)}))` : '';
     const x = cv.getContext('2d');
     if (!ok) { x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); return; }
-    D.drawSheet(x, lay, img ? tilesAt(ppm) : [], ppm, { cut: img ? set.cut : 'line', shown });
+    const tiles = img ? tilesAt(ppm) : [];
+    D.drawSheet(x, lay, tiles, ppm, { cut: img ? set.cut : 'line', shown });
+    tiles.forEach(free);
   }
   // 照片一張張放上相紙：只在換照片、換尺寸、換紙時播放。
   function animateSheet() {
@@ -312,6 +336,7 @@
   let raf = 0;
   function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
   function render() {
+    shareReady = null;
     renderForm();
     if (img) { drawEditor(); renderChecks(); }
     drawSheet();
@@ -328,9 +353,13 @@
   async function sheetFile() {
     const lay = layoutNow(), p = paper(), ppm = p.dpi / 25.4;
     const cv = D.canvas(lay.w * ppm, lay.h * ppm);
-    D.drawSheet(cv.getContext('2d'), lay, tilesAt(ppm * lay.scale), ppm, { cut: set.cut });
+    const tiles = tilesAt(ppm * lay.scale), used = set.scale;
+    D.drawSheet(cv.getContext('2d'), lay, tiles, ppm, { cut: set.cut });
+    tiles.forEach(free);
     const name = `證件照_${specs().map((s, i) => `${s.name.replace(/\s/g, '')}x${lay.counts[i]}`).join('_')}_${p.id}.jpg`;
-    return { file: new File([await jpeg(cv, p.dpi)], name, { type: 'image/jpeg' }), lay };
+    const file = new File([await jpeg(cv, p.dpi)], name, { type: 'image/jpeg' });
+    if (set.ruler) { set.printed = used; save(); } // 校正時以最近輸出、印有校正尺的那張為準
+    return { file, lay };
   }
   function download(file) {
     const a = document.createElement('a'), url = URL.createObjectURL(file);
@@ -355,7 +384,14 @@
     download(new File([await jpeg(cv, dpi)], `證件照_${s.name.replace(/\s/g, '')}_${w}x${h}.jpg`, { type: 'image/jpeg' }));
     toast(`已下載單張 ${w}×${h} 像素`);
   });
-  guard('share', async () => { const { file } = await sheetFile(); await navigator.share({ files: [file] }); });
+  guard('share', async () => { 
+    const file = shareReady || (await sheetFile()).file;
+    shareReady = file;
+    try { await navigator.share({ files: [file] }); } catch (e) {
+      // 產生檔案太久時，瀏覽器會要求再點一次才肯開分享選單。
+      if (e && e.name === 'NotAllowedError') toast('檔案準備好了，請再按一次分享'); else throw e;
+    }
+  });
   try { if (navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] })) $('share').hidden = false; } catch { /* 不支援就不顯示 */ }
 
   let pageStyle = null, printUrl = '';
@@ -368,13 +404,29 @@
     $('printArea').replaceChildren(i);
     if (!pageStyle) { pageStyle = document.createElement('style'); document.head.append(pageStyle); }
     pageStyle.textContent = `@page{size:${lay.w}mm ${lay.h}mm;margin:0}`;
+    document.body.classList.add('printing');
     window.print();
   });
+
+  const clearPrint = () => {
+    document.body.classList.remove('printing');
+    $('printArea').replaceChildren();
+    if (pageStyle) pageStyle.textContent = '';
+    if (printUrl) { URL.revokeObjectURL(printUrl); printUrl = ''; }
+  };
+  addEventListener('afterprint', clearPrint);
+  // 離開頁面就清掉照片：公用電腦按「上一頁」也不會再看到。
+  addEventListener('pagehide', () => {
+    seq++; cancelAnimationFrame(anim); shown = undefined;
+    free(img); img = marks = shareReady = null; checkText = '';
+    free($('edit')); free($('sheet')); $('main').dataset.has = '0'; clearPrint();
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) render(); });
 
   /* ---- 校正 ---- */
   $('calForm').onsubmit = (e) => {
     e.preventDefault();
-    const s = C.calibrate($('cal').valueAsNumber, set.scale);
+    const s = C.calibrate($('cal').valueAsNumber, set.printed);
     if (s === null) { toast('請填 40 到 60 之間的數字，單位是 mm'); $('cal').focus(); return; }
     set.scale = s; $('cal').value = ''; set.ruler = true;
     changed();

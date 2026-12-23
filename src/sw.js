@@ -22,7 +22,7 @@ function cacheKey(req) {
 }
 // 先試網路（3 秒逾時），失敗或逾時就用快取：新版馬上生效，斷網時仍可離線使用。
 function fromNetwork(req, key, cache) {
-  return fetch(req).then((res) => { if (res.ok) cache.put(key, res.clone()); return res; });
+  return fetch(req, { cache: 'no-cache' }).then((res) => { if (res.ok) cache.put(key, res.clone()); return res; });
 }
 self.addEventListener('fetch', (e) => {
   const req = e.request;

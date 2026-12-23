@@ -2,6 +2,7 @@
 const { execSync } = require('child_process');
 const run = (cmd) => execSync(cmd, { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
+if (run('git branch --show-current') !== 'main') { console.error('Deploy from main only.'); process.exit(1); }
 run('node build.js');
 if (run('git status --porcelain dist')) {
   console.error('dist/ has uncommitted changes — commit them first so the deploy matches main.');

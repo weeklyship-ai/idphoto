@@ -70,21 +70,6 @@
         <button class="link" id="reset" type="button">恢復建議值</button>
       </div>
     </section>
-  </div>
-
-  <div class="col-r">
-    <section class="sheet-sec" aria-labelledby="h3p">
-      <div class="block-h"><h2 id="h3p">相紙</h2><p class="count" id="count" aria-live="polite"></p></div>
-      <div class="mat"><canvas id="sheet" class="paper" role="img" aria-label="相紙排版預覽"></canvas>
-        <p class="mat-empty" id="matEmpty">放上照片，這裡就會排滿</p></div>
-      <ul class="checks need" id="checks" aria-live="polite"></ul>
-      <div class="actions need">
-        <button class="btn blade lg" id="dl" type="button">下載相紙檔</button>
-        <button class="btn lg" id="share" type="button" hidden>分享／存到相簿</button>
-        <button class="btn" id="dlOne" type="button">只下載單張</button>
-        <button class="btn" id="print" type="button">用印表機列印</button>
-      </div>
-    </section>
 
     <section class="block" aria-labelledby="h4p">
       <div class="block-h"><h2 id="h4p">紙張與裁切線</h2></div>
@@ -98,7 +83,7 @@
 
     <section class="block" aria-labelledby="h5p">
       <div class="block-h"><h2 id="h5p">印出來大小不對？</h2></div>
-      <p class="hint">超商機台常會自動縮放。拿尺量相紙上的校正尺，填進來，下一張就會自動補回正確大小。</p>
+      <p class="hint">超商機台常會自動縮放。拿尺量相紙上的校正尺，填進來，下一張就會自動補回正確大小。計算以你最近一次輸出的相紙檔為準；換一台機器印時，請先取消補正。</p>
       <form class="row" id="calForm">
         <label class="fld">量到幾 mm<input type="number" id="cal" min="40" max="60" step="0.1" inputmode="decimal" placeholder="例如 48.5"></label>
         <button class="btn" type="submit">套用補正</button>
@@ -107,9 +92,25 @@
       <p class="cal-now" id="calNow" role="status"></p>
     </section>
   </div>
+
+  <div class="col-r">
+    <section class="sheet-sec" aria-labelledby="h3p">
+      <div class="block-h"><h2 id="h3p">相紙</h2><p class="count" id="count" aria-live="polite"></p></div>
+      <div class="mat"><canvas id="sheet" class="paper" role="img" aria-label="相紙排版預覽"></canvas>
+        <p class="mat-empty" id="matEmpty">放上照片，這裡就會排滿</p></div>
+      <ul class="checks need" id="checks"></ul>
+      <div class="actions need">
+        <button class="btn blade lg" id="dl" type="button">下載相紙檔</button>
+        <button class="btn lg" id="share" type="button" hidden>分享／存到相簿</button>
+        <button class="btn" id="dlOne" type="button">只下載單張</button>
+        <button class="btn" id="print" type="button">用印表機列印</button>
+      </div>
+    </section>
+  </div>
 </main>
 
 <div class="container"><p class="notice"><b>送件前請留意：</b>護照和身分證照片不能修圖、合成或鏡像，護照也不收近距離自拍；要用品質夠好的光面相紙。能不能用由受理機關決定，這裡只負責裁切和排版。</p></div>
+<p class="sr" id="say" role="status"></p>
 <div class="toast" id="toast" role="status"></div>
 <div id="printArea" aria-hidden="true"></div>
 <!--#include _footer.html-->
