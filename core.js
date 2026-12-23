@@ -54,6 +54,13 @@
     const h = spec.h * pxPerMm;
     return { x: marks.cx - w / 2, y: marks.crown - top * pxPerMm, w, h, dpi: pxPerMm * 25.4, head, top };
   }
+  // 照片繞中心多轉 d 度時，頭部中心跟著轉、頭長不變，標線才會留在臉上。
+  function rotateMarks(m, d, W, H) {
+    const a = (d * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    const half = (m.chin - m.crown) / 2, dx = m.cx - W / 2, dy = m.crown + half - H / 2;
+    const x = dx * c - dy * s + W / 2, y = dx * s + dy * c + H / 2;
+    return { crown: y - half, chin: y + half, cx: x };
+  }
   // 裁切框是否超出原照片（考慮傾斜角 deg；照片繞中心旋轉）。回傳超出的 px，0 表示沒有。
   function overflow(rect, imgW, imgH, deg) {
     const a = (-(deg || 0) * Math.PI) / 180;
@@ -170,10 +177,11 @@
       cut: ['line', 'corner', 'none'].includes(r.cut) ? r.cut : 'line',
       ruler: r.ruler !== false,
       scale: num(r.scale, 0.8, 1.25, 1),
+      printed: num(r.printed, 0.8, 1.25, 1),
       cw: num(r.cw, LIMITS.side[0], LIMITS.side[1], 30),
       ch: num(r.ch, LIMITS.side[0], LIMITS.side[1], 40),
     };
   }
 
-  return { SPECS, PAPERS, LIMITS, customSpec, headRange, topRange, fit, cropRect, overflow, layout, calibrate, setJpegDpi, cleanSettings, round1 };
+  return { SPECS, PAPERS, LIMITS, customSpec, headRange, topRange, fit, cropRect, rotateMarks, overflow, layout, calibrate, setJpegDpi, cleanSettings, round1 };
 });

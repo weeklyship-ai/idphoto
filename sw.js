@@ -1,5 +1,5 @@
 // 證件照排版 service worker：離線支援（stale-while-revalidate）。VERSION 在 build 時替換。
-const VERSION = '404425715b';
+const VERSION = 'ed5414b9a4';
 const CACHE = 'idphoto-' + VERSION;
 const CORE = ['./', './app/', './terms/', './privacy/', './style.css', './core.js', './app.js', './draw.js', './sample.svg', './landing.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -22,7 +22,7 @@ function cacheKey(req) {
 }
 // 先試網路（3 秒逾時），失敗或逾時就用快取：新版馬上生效，斷網時仍可離線使用。
 function fromNetwork(req, key, cache) {
-  return fetch(req).then((res) => { if (res.ok) cache.put(key, res.clone()); return res; });
+  return fetch(req, { cache: 'no-cache' }).then((res) => { if (res.ok) cache.put(key, res.clone()); return res; });
 }
 self.addEventListener('fetch', (e) => {
   const req = e.request;
